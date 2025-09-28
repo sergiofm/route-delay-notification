@@ -1,4 +1,4 @@
-import { Resend, CreateEmailResponse } from 'resend';
+import { Resend } from 'resend';
 import { MessageDetails } from "../shared";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
