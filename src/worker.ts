@@ -1,3 +1,4 @@
+import "dotenv/config"; // loads .env automatically
 import { Worker } from '@temporalio/worker';
 import * as activities from './activities';
 import { NAMESPACE, TASK_QUEUE_NAME } from './shared';

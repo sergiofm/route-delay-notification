@@ -12,7 +12,7 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
       initialInterval: '1 second',
       maximumInterval: '1 minute',
       backoffCoefficient: 2,
-      maximumAttempts: 10,
+      maximumAttempts: 3,
       // nonRetryableErrorTypes: ['InvalidAccountError', 'InsufficientFundsError'],
     },
     startToCloseTimeout: '1 minute',

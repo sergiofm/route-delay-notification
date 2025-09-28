@@ -1,27 +1,23 @@
 import { Route, MessageInput, MessageDetails } from "./shared";
+import * as openaiservice from "./services/openai.service";
 
 // This function connects with the traffic api to calculate the delay 
 // for a given route and returns the delay in minutes
 export async function calculateRouteDelay(route: Route): Promise<number> {
   //fake implementation for now
   if (route.start === "Berlin" && route.end === "Hamburg") {
-    return 45; // Simulated delay of 15 minutes
+    //return a random delay between 40 and 120 minutes for this route
+    return Math.floor(Math.random() * 80) + 40;
   }
   return 0;
 }
 
 // This function connects with the openai api to generate a delay message 
 export async function generateDelayMessage(messageInput: MessageInput): Promise<MessageDetails> {
-  //fixed message for now
-  return {
-    to: messageInput.driver.email,
-    from: "notification@levity.ai",
-    subject: `Delay on your route from ${messageInput.route.start} to ${messageInput.route.end}`,
-    message: `Hello ${messageInput.driver.name},\n\n
-      There is a delay of ${messageInput.delay} minutes on your route from ${messageInput.route.start} to ${messageInput.route.end}.\n\n
-      Safe travels!\n\n
-      Levity Team`
-  }
+  const messageDetails = await openaiservice.generateDelayMessage(messageInput);
+  messageDetails.to = messageInput.driver.email;
+  messageDetails.from = "notification@levity.ai";
+  return messageDetails;
 }
 
 // This function connects with the sendgrid api to send the notification via email
