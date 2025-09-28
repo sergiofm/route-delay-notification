@@ -1,16 +1,12 @@
 import { Route, MessageInput, MessageDetails } from "./shared";
 import * as openaiservice from "./services/openai.service";
 import * as resendservice from "./services/resend.service";
+import * as hereservice from "./services/here.service";
 
 // This function connects with the traffic api to calculate the delay 
 // for a given route and returns the delay in minutes
 export async function calculateRouteDelay(route: Route): Promise<number> {
-  //fake implementation for now
-  if (route.start === "Berlin" && route.end === "Hamburg") {
-    //return a random delay between 40 and 120 minutes for this route
-    return Math.floor(Math.random() * 80) + 40;
-  }
-  return 0;
+    return hereservice.getHereDelay(route);
 }
 
 // This function connects with the openai api to generate a delay message 

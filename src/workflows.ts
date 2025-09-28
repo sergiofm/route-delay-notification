@@ -1,6 +1,6 @@
 import { proxyActivities } from '@temporalio/workflow';
 import { ApplicationFailure } from '@temporalio/common';
-import { DelayNotificationInput, DELAY_THRESHOLD_MINUTES } from "./shared";
+import { DelayNotificationInput } from "./shared";
 import type * as activities from './activities';
 
 // Add Workflow Definitions here.
@@ -25,9 +25,9 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
     throw new ApplicationFailure(`Error calculating the route dealy: ${delayErr}`);
   }
 
-  if (delay <= DELAY_THRESHOLD_MINUTES) {
+  if (delay <= input.delayThresholdMinutes) {
     // No delay identified, workflow completed
-    return `No delay identified for route from ${route.start} to ${route.end}.`;
+    return `No delay identified for route from ${route.origin.address} to ${route.destination.address}.`;
   }
 
   //delay identified, proceed to generate and send notification
@@ -45,5 +45,5 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
     throw new ApplicationFailure(`Error sending the notification: ${notificationErr}`);
   }
   
-  return `Delay notification sent to ${driver.email} for route from ${route.start} to ${route.end} with a delay of ${delay} minutes.`;
+  return `Delay notification sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
 }

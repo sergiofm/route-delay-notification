@@ -13,13 +13,13 @@ const DELAY_AGENT_DEFINITION = `You are an assistant that writes clear, empathet
 export async function generateDelayMessage(input: MessageInput): Promise<MessageDetails> {
   const prompt = `
     Generate a professional email message to notify the driver "${input.driver.name}" 
-    about a delay of ${input.delay} minutes on their route from ${input.route.start} to ${input.route.end}.
+    about a delay of ${input.delay} minutes on their route from ${input.route.origin.address} to ${input.route.destination.address}.
     The email should be concise and polite. 
     If the delay is more than 60 minutes, format it as hours and minutes.
     Your response must be only a json without any formatting so I can parse it.
     The json must have the fields "subject" and "html".
     The subject should show the route and the delay duration.
-    The html should be signed by "Levity Team".
+    The html should contains a message in html code and be signed by "Levity Team".
     Use bold text for important information like route and delay duration.`;
 
   const res = await openai.responses.create({

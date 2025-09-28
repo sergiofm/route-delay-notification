@@ -1,10 +1,22 @@
 export const NAMESPACE = 'default';
 export const TASK_QUEUE_NAME = 'route-delay-notification';
-export const DELAY_THRESHOLD_MINUTES = 30;
+
+export type LatLng = { lat: number; lng: number; }
+// Helper function to convert LatLng to string
+export function latLngToString(latlng: LatLng): string {
+  return `${latlng.lat},${latlng.lng}`;
+}
+
+export type Place = {
+  address: string;
+  location: LatLng;
+};
+
 
 export type Route = {
-  start: string;
-  end: string;
+  origin: Place;
+  destination: Place;
+  departureTimeISO?: string;
 };
 
 export type Driver = {
@@ -29,4 +41,6 @@ export type MessageDetails = {
 export type DelayNotificationInput = {
     route: Route;
     driver: Driver;
+    delayThresholdMinutes: number;
+    departureTimeISO?: string;
 };

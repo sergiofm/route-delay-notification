@@ -10,18 +10,32 @@ async function run() {
 
   const details: DelayNotificationInput = {
     route: {
-      start: "Berlin",
-      end: "Hamburg",
+      origin: {
+        address: "Große Hamburger Str. 17, 10115 Berlin, Germany",
+        location: {
+          lat: 52.524799600998335, 
+          lng: 13.398547982035755,
+        },
+      },
+      destination: {
+        address: "Carrer Alqueria Nova, 12, 46910 València, Valencia, Spain",
+        location: {
+          lat: 39.41531255592338,
+          lng: -0.38743093400054907,
+        },
+      },  
     },
     driver: {
       name: "Sergio Mendonça",
       email: "sergio.mendonca@gmail.com",
       phone: "+49123456789",
-    }
+    },
+    delayThresholdMinutes: 20,
+    departureTimeISO: "2025-09-29T07:59:11+02:00",
   };
 
   console.log(
-    `Sending delay notification for route from ${details.route.start} to ${details.route.end} to driver ${details.driver.name} (${details.driver.email})`
+    `Sending delay notification for route from ${details.route.origin.address} to ${details.route.destination.address} to driver ${details.driver.name} (${details.driver.email})`
   );
 
   const handle = await client.start(notifyDelay, {
