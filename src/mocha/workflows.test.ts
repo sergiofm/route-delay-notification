@@ -40,14 +40,14 @@ describe('notifyDelay Workflow', function () {
       workflowsPath: require.resolve('../workflows'),
       activities: {
         calculateRouteDelay: async () => 30,
-        generateDelayMessageAI: async (): Promise<MessageDetails> => ({
+        generateDelayMessageLLM: async (): Promise<MessageDetails> => ({
           to: 'test@example.com',
           from: 'onboarding@resend.dev',
           subject: 'AI Subject',
           html: '<p>AI HTML</p>',
         }),
         sendNotification: async () => 'mock-email-id',
-        generateDelayMessageFallback: async () => {
+        generateDelayMessageTemplate: async () => {
           throw new Error('Fallback should not be called');
         },
       },
@@ -79,13 +79,13 @@ describe('notifyDelay Workflow', function () {
       workflowsPath: require.resolve('../workflows'),
       activities: {
         calculateRouteDelay: async () => 10, // Below threshold
-        generateDelayMessageAI: async () => {
+        generateDelayMessageLLM: async () => {
           throw new Error('AI should not be called');
         },
         sendNotification: async () => {
           throw new Error('Notification should not be called');
         },
-        generateDelayMessageFallback: async () => {
+        generateDelayMessageTemplate: async () => {
           throw new Error('Fallback should not be called');
         },
       },
@@ -112,10 +112,10 @@ describe('notifyDelay Workflow', function () {
       workflowsPath: require.resolve('../workflows'),
       activities: {
         calculateRouteDelay: async () => 45,
-        generateDelayMessageAI: async () => {
+        generateDelayMessageLLM: async () => {
           throw new Error('AI service unavailable');
         },
-        generateDelayMessageFallback: async (): Promise<MessageDetails> => ({
+        generateDelayMessageTemplate: async (): Promise<MessageDetails> => ({
           to: 'test@example.com',
           from: 'onboarding@resend.dev',
           subject: 'Fallback Subject',
@@ -151,10 +151,10 @@ describe('notifyDelay Workflow', function () {
       workflowsPath: require.resolve('../workflows'),
       activities: {
         calculateRouteDelay: async () => 45,
-        generateDelayMessageAI: async () => {
+        generateDelayMessageLLM: async () => {
           throw new OpenAIUnretriableError();
         },
-        generateDelayMessageFallback: async (): Promise<MessageDetails> => ({
+        generateDelayMessageTemplate: async (): Promise<MessageDetails> => ({
           to: 'test@example.com',
           from: 'onboarding@resend.dev',
           subject: 'Fallback Subject',
@@ -189,10 +189,10 @@ describe('notifyDelay Workflow', function () {
       workflowsPath: require.resolve('../workflows'),
       activities: {
         calculateRouteDelay: async () => 45,
-        generateDelayMessageAI: async () => {
+        generateDelayMessageLLM: async () => {
           throw new Error('AI service unavailable');
         },
-        generateDelayMessageFallback: async () => {
+        generateDelayMessageTemplate: async () => {
           throw new Error('Fallback service also unavailable');
         },
         sendNotification: async () => {
@@ -227,7 +227,7 @@ describe('notifyDelay Workflow', function () {
       workflowsPath: require.resolve('../workflows'),
       activities: {
         calculateRouteDelay: async () => 45,
-        generateDelayMessageAI: async (): Promise<MessageDetails> => ({
+        generateDelayMessageLLM: async (): Promise<MessageDetails> => ({
           to: 'test@example.com',
           from: 'onboarding@resend.dev',
           subject: 'AI Subject',
@@ -236,7 +236,7 @@ describe('notifyDelay Workflow', function () {
         sendNotification: async () => {
           throw new Error('Notification service down');
         },
-        generateDelayMessageFallback: async () => {
+        generateDelayMessageTemplate: async () => {
           throw new Error('Fallback should not be called');
         },
       },

@@ -34,7 +34,7 @@ describe('activities', () => {
     });
   });
 
-  describe('generateDelayMessageAI', () => {
+  describe('generateDelayMessageLLM', () => {
     it('should call openaiservice.generateDelayMessage and enrich the result', async () => {
       const messageInput: MessageInput = {
         route: {
@@ -52,7 +52,7 @@ describe('activities', () => {
 
       const generateMessageStub = sinon.stub(openaiservice, 'generateDelayMessage').resolves(aiMessageDetails as MessageDetails);
 
-      const result = await activities.generateDelayMessageAI(messageInput);
+      const result = await activities.generateDelayMessageLLM(messageInput);
 
       const expectedDetails: MessageDetails = {
         ...aiMessageDetails,
@@ -65,7 +65,7 @@ describe('activities', () => {
     });
   });
 
-  describe('generateDelayMessageFallback', () => {
+  describe('generateDelayMessageTemplate', () => {
     it('should generate a static, correctly formatted message', async () => {
       const messageInput: MessageInput = {
         route: {
@@ -76,7 +76,7 @@ describe('activities', () => {
         delay: 45,
       };
 
-      const result = await activities.generateDelayMessageFallback(messageInput);
+      const result = await activities.generateDelayMessageTemplate(messageInput);
 
       assert.strictEqual(result.to, 'test@example.com');
       assert.strictEqual(result.from, 'onboarding@resend.dev');

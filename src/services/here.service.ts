@@ -24,10 +24,10 @@ export async function getHereDelay(route: Route): Promise<number> {
   for (const section of firstRoute?.sections || []) {
     console.log(`Section from ${latLngToString(section.departure.place.location)} to ${latLngToString(section.arrival.place.location)}`);
     const summary = section?.travelSummary ?? {};
-    const sTypical = summary.typicalDuration / 60; // convert to minutes
-    const sDuration = summary.duration / 60; // convert to minutes
+    const sTypical = summary.typicalDuration; // convert to minutes
+    const sDuration = summary.duration; // convert to minutes
     // delay is the difference between actual duration and typical duration
-    const sDelay = sDuration - sTypical;
+    const sDelay = Math.floor((sDuration - sTypical) / 60);
     delay += sDelay;
     duration += sDuration;
     typical += sTypical;

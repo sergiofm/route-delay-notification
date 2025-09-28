@@ -1,6 +1,14 @@
 # Route Delay Notification Workflow
 
-This project demonstrates a Temporal workflow that monitors a route for traffic delays. If a significant delay is detected, it uses AI to generate a notification message and sends it via email.
+Freight delay notification demo using Temporal.
+It computes live route delay (HERE), generates a customer-facing delay message (OpenAI) with a fallback path if AI generation fails, and sends the email (Resend).
+
+##What it does
+
+* Delay calculation (HERE Routing v8): compares duration (with traffic) vs baseDuration (no traffic) to compute the delay in minutes.
+* Message generation (OpenAI): crafts the notification text.
+* Fallback strategy: if the OpenAI activity fails after Temporal retries, the workflow falls back to a deterministic/template message.
+* Email delivery (Resend): sends the final message to the recipient.
 
 ## Prerequisites
 
@@ -87,3 +95,49 @@ npm test
   ```bash
   npm run lint
   ```
+
+## Design notes
+
+**Workflow:** `notifyDelay(input: DelayNotificationInput)`
+
+* **Activities (proxied via `proxyActivities`)**
+
+  * `calculateRouteDelay(route)`: returns the delay (in minutes) for the given route.
+  * `generateDelayMessage({ route, driver, delay })`: primary message generation (AI).
+  * `sendNotification(messageDetails)`: sends the final email.
+
+* **Retry policy (applies to activities via `proxyActivities`)**
+
+  * `initialInterval`: **1 second**
+  * `maximumInterval`: **1 minute**
+  * `backoffCoefficient`: **2**
+  * `maximumAttempts`: **3**
+  * `startToCloseTimeout`: **1 minute**
+
+* **Delay threshold short-circuit**
+
+  * If `delay <= input.delayThresholdMinutes`, the workflow **returns early** with a “no delay identified” message and **does not** generate or send a notification.
+
+* **Error handling**
+
+  * Failures in `calculateRouteDelay`, `generateDelayMessage`, or `sendNotification` are **caught** and re-thrown as `ApplicationFailure` with a clear error message.
+  * Temporal automatically retries the failed **activity** according to the retry policy above (e.g., transient network errors).
+
+* **Message generation fallback**
+
+  * If the primary AI-based message generation **still fails after Temporal retries**, the workflow **falls back** to a deterministic/template message path so a notification can still be produced.
+  * The fallback path **does not depend on external AI** and uses the available `route`, `driver`, and `delay` inputs to produce a concise message.
+
+* **Email delivery**
+
+  * `sendNotification(messageDetails)` is invoked only when a delay above the threshold is detected and a message (AI or fallback) has been produced.
+
+* **Delay computation (HERE Routing v8)**
+
+  * The delay is derived from HERE’s summary fields:
+
+    * **`typicalDuration`** = estimated travel time **without** traffic
+    * **`duration`** = travel time **with** current/typical traffic
+  * **Formula:** `delay = Math.floor((duration − typicalDuration) / 60)`
+  * **Obs:** All sections of the route are considered.
+

@@ -10,14 +10,14 @@ export async function calculateRouteDelay(route: Route): Promise<number> {
 }
 
 // This function connects with the openai api to generate a delay message 
-export async function generateDelayMessageAI(messageInput: MessageInput): Promise<MessageDetails> {
+export async function generateDelayMessageLLM(messageInput: MessageInput): Promise<MessageDetails> {
   const messageDetails = await openaiservice.generateDelayMessage(messageInput);
   messageDetails.to = messageInput.driver.email;
   messageDetails.from = "onboarding@resend.dev";
   return messageDetails;
 }
 
-export async function generateDelayMessageFallback(messageInput: MessageInput): Promise<MessageDetails> {
+export async function generateDelayMessageTemplate(messageInput: MessageInput): Promise<MessageDetails> {
   //fixed message for now
   return {
     to: messageInput.driver.email,

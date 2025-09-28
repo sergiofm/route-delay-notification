@@ -24,8 +24,8 @@ const fallbackActivities = proxyActivities<typeof activities>({
 // Workflow Definition.
 export async function notifyDelay(input: DelayNotificationInput): Promise<string> {
   const { route, driver, delayThresholdMinutes } = input;
-  const { calculateRouteDelay, generateDelayMessageAI, sendNotification } = retryActivities;
-  const { generateDelayMessageFallback } = fallbackActivities
+  const { calculateRouteDelay, generateDelayMessageLLM, sendNotification } = retryActivities;
+  const { generateDelayMessageTemplate } = fallbackActivities
 
   let delay = 0;
   try {
@@ -42,13 +42,13 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   //delay identified, proceed to generate and send notification
   let messageDetails;
   try {
-    // Generate the notification message using AI
-    messageDetails = await generateDelayMessageAI({ route, driver, delay });
+    // Generate the notification message using LLM
+    messageDetails = await generateDelayMessageLLM({ route, driver, delay });
   } catch (messageErr) {
     // Fallback to a fixed message if AI generation fails
     console.warn(`AI message generation failed, using fallback: ${messageErr}`);
     try {
-      messageDetails = await generateDelayMessageFallback({ route, driver, delay });
+      messageDetails = await generateDelayMessageTemplate({ route, driver, delay });
     } catch (fallbackErr) {
       throw new ApplicationFailure(`Error generating the delay message fallback: ${fallbackErr}`);
     }
