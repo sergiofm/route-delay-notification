@@ -1,34 +1,38 @@
-import { Connection, Client } from '@temporalio/client';
-import { nanoid } from 'nanoid';
-import { TASK_QUEUE_NAME } from './shared';
+import { Connection, WorkflowClient } from '@temporalio/client';
+import { notifyDelay } from './workflows';
+import type { DelayNotificationInput } from './shared';
 
-// import your workflow
-import { YOUR_WORKFLOW } from './workflows';
+import { NAMESPACE, TASK_QUEUE_NAME } from './shared';
 
 async function run() {
-  // Connect to the default Server location
-  const connection = await Connection.connect({ address: 'localhost:7233' });
-  // In production, pass options to configure TLS and other settings:
-  // {
-  //   address: 'foo.bar.tmprl.cloud',
-  //   tls: {}
-  // }
+  const connection = await Connection.connect();
+  const client = new WorkflowClient({ connection, namespace: NAMESPACE });
 
-  const client = new Client({
-    connection,
-    // namespace: 'foo.bar', // connects to 'default' namespace if not specified
-  });
+  const details: DelayNotificationInput = {
+    route: {
+      start: "Berlin",
+      end: "Hamburg",
+    },
+    driver: {
+      name: "Sergio Mendonça",
+      email: "sergio.mendonca@gmail.com",
+      phone: "+49123456789",
+    }
+  };
 
-  const handle = await client.workflow.start(YOUR_WORKFLOW, {
+  console.log(
+    `Sending delay notification for route from ${details.route.start} to ${details.route.end} to driver ${details.driver.name} (${details.driver.email})`
+  );
+
+  const handle = await client.start(notifyDelay, {
+    args: [details],
     taskQueue: TASK_QUEUE_NAME,
-    // type inference works! args: [name: string]
-    args: ['Temporal'],
-    // in practice, use a meaningful business ID, like customerId or transactionId
-    workflowId: 'workflow-' + nanoid(),
+    workflowId: 'route-delay-notification-' + Date.now(),
   });
-  console.log(`Started workflow ${handle.workflowId}`);
 
-  // optional: wait for client result
+  console.log(
+    `Started Workflow ${handle.workflowId} with RunID ${handle.firstExecutionRunId}`
+  );
   console.log(await handle.result());
 }
 

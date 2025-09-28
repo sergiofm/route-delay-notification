@@ -1,3 +1,4 @@
+export const NAMESPACE = 'default';
 export const TASK_QUEUE_NAME = 'route-delay-notification';
 export const DELAY_THRESHOLD_MINUTES = 30;
 
