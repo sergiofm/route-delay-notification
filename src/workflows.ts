@@ -10,6 +10,7 @@ const retryActivities = proxyActivities<typeof activities>({
     maximumInterval: '1 minute',
     backoffCoefficient: 2,
     maximumAttempts: 3,
+    nonRetryableErrorTypes: ['OpenAIUnretriableError'],
   },
   startToCloseTimeout: '1 minute',
 });
@@ -17,7 +18,7 @@ const retryActivities = proxyActivities<typeof activities>({
 // Fallback activities with no retries and short timeout
 const fallbackActivities = proxyActivities<typeof activities>({
   retry: { maximumAttempts: 1 },              // fallback should not loop
-  startToCloseTimeout: '5s',
+  startToCloseTimeout: '5 seconds',
 });
 
 // Workflow Definition.
@@ -41,6 +42,7 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   //delay identified, proceed to generate and send notification
   let messageDetails;
   try {
+    // Generate the notification message using AI
     messageDetails = await generateDelayMessageAI({ route, driver, delay });
   } catch (messageErr) {
     // Fallback to a fixed message if AI generation fails
