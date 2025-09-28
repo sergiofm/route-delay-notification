@@ -24,8 +24,8 @@ export async function generateDelayMessage(messageInput: MessageInput): Promise<
   }
 }
 
-// This function connects with the sendgrid api to send the message via email
-export async function sendEmail(messageDetails: MessageDetails): Promise<void> {
+// This function connects with the sendgrid api to send the notification via email
+export async function sendNotification(messageDetails: MessageDetails): Promise<void> {
   //fake implementation for now
   console.log(`Email sent to ${messageDetails.to} with subject "${messageDetails.subject}" and message: ${messageDetails.message}`);
 }
