@@ -1,23 +1,89 @@
-# Starter project
+# Route Delay Notification Workflow
 
-This is an empty project that is scaffolded out when you run `npx @temporalio/create@latest ./myfolder` and choose the `empty` option.
+This project demonstrates a Temporal workflow that monitors a route for traffic delays. If a significant delay is detected, it uses AI to generate a notification message and sends it via email.
 
-- Add your Activity Definitions to `src/activities.ts`.
-- Add your Workflow Definitions to `src/workflows.ts`.
-- Set your task queue name in `src/shared.ts`.
-- Modify the `src/client.ts` file and replace `YOUR_WORKFLOW` with the name of your Workflow.
-- Add Activity and Workflow tests to the `src/mocha` directory in files with the extension `.test.ts`.
+## Prerequisites
 
-## Running the code
+- Node.js (v18 or later)
+- Temporal CLI
 
-Install dependencies with `npm install`.
+## External Services
 
-Run `temporal server start-dev` to start [Temporal Server](https://github.com/temporalio/cli/#installation).
+This project relies on the following external services. You will need to create an account and obtain API keys for each of them to run the application.
 
-The `package.json` file contains scripts for running the client, the Worker, and tests.
+-   **[HERE API](https://developer.here.com/)**: Used to fetch real-time and typical travel duration to calculate route delays.
+-   **[OpenAI API](https://platform.openai.com/)**: Used to dynamically generate a human-like notification message when a delay is detected.
+-   **[Resend](https://resend.com/)**: Used to send the final notification via email.
 
-1. In a shell, run `npm run start.watch` to start the Worker and reload it when code changes.
-1. In another shell, run `npm run workflow` to run the Workflow Client.
-1. Run `npm run format` to format your code according to the rules in `.prettierrc`.
-1. Run `npm run lint` to lint your code according to the rules in `eslintrc.js`.
-1. Run `npm test` to run the tests.
+## Setup
+
+1.  **Install Dependencies:**
+
+    ```bash
+    npm install
+    ```
+
+2.  **Set Up Environment Variables:**
+
+    Create a `.env` file in the root of the project and add the API keys obtained from the services listed above. This file is loaded automatically by the services.
+
+    ```env
+    # Get your key from https://platform.openai.com/api-keys
+    OPENAI_API_KEY="sk-..."
+
+    # Get your key from https://resend.com/api-keys
+    RESEND_API_KEY="re_..."
+
+    # Get your key from https://developer.here.com/
+    HERE_API_KEY="..."
+    ```
+
+## Running the Application
+
+You will need three separate terminal windows to run the full application.
+
+### 1. Start the Temporal Server
+
+In your first terminal, start the local Temporal development server:
+
+```bash
+temporal server start-dev
+```
+
+### 2. Start the Worker
+
+In your second terminal, start the Temporal Worker. It will connect to the server, listen for tasks on the `route-delay-notification` task queue, and execute the Workflows and Activities.
+
+```bash
+npm run start.watch
+```
+
+### 3. Run the Client
+
+In your third terminal, run the client to start a new Workflow execution. This will trigger the `notifyDelay` workflow.
+
+```bash
+npm run workflow
+```
+To test different scenarios, you can edit the inputs object in the src/client.ts file before running the command. The comments in the file explain the different properties you can modify, such as changing the route or the delay threshold.
+
+## Development
+
+### Running Tests
+
+To run the full suite of unit and integration tests, use:
+
+```bash
+npm test
+```
+
+### Formatting and Linting
+
+- To format your code according to the rules in `.prettierrc`:
+  ```bash
+  npm run format
+  ```
+- To lint your code according to the rules in `eslintrc.js`:
+  ```bash
+  npm run lint
+  ```
