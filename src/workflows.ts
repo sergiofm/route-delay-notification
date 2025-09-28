@@ -34,9 +34,9 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
     throw new ApplicationFailure(`Error calculating the route dealy: ${delayErr}`);
   }
 
-  if (delay <= delayThresholdMinutes) {
+  if (delay < delayThresholdMinutes) {
     // No delay identified, workflow completed
-    return `No delay identified for route from ${route.origin.address} to ${route.destination.address}.`;
+    return `Delay (${delay}m) below the threshold (${delayThresholdMinutes}m) for route from ${route.origin.address} to ${route.destination.address}.`;
   }
 
   //delay identified, proceed to generate and send notification

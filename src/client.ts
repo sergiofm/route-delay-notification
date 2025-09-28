@@ -31,7 +31,8 @@ async function run() {
       phone: "+49123456789",
     },
     delayThresholdMinutes: 20,
-    departureTimeISO: "2025-09-29T07:59:11+02:00",
+    // departureTimeISO: "2025-09-29T07:59:11+02:00",
+    departureTimeISO: new Date().toISOString(),
   };
 
   console.log(
