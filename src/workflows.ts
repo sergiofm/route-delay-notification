@@ -29,6 +29,7 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
 
   let delay = 0;
   try {
+    console.log(`Calculating delay for route from ${route.origin.address} to ${route.destination.address}`);
     delay = await calculateRouteDelay(route);
   } catch (delayErr) {
     throw new ApplicationFailure(`Error calculating the route delay: ${delayErr}`);
@@ -36,6 +37,7 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
 
   if (delay < delayThresholdMinutes) {
     // No delay identified, workflow completed
+    console
     return `Delay (${delay}m) below the threshold (${delayThresholdMinutes}m) for route from ${route.origin.address} to ${route.destination.address}.`;
   }
 
@@ -43,11 +45,13 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   let messageDetails;
   try {
     // Generate the notification message using LLM
+    console.log(`Generating delay message for driver ${driver.name} (${driver.email}) using LLM`);
     messageDetails = await generateDelayMessageLLM({ route, driver, delay });
   } catch (messageErr) {
     // Fallback to a fixed message if AI generation fails
     console.warn(`AI message generation failed, using fallback: ${messageErr}`);
     try {
+      console.log(`Generating delay message for driver ${driver.name} (${driver.email}) using template fallback`);
       messageDetails = await generateDelayMessageTemplate({ route, driver, delay });
     } catch (fallbackErr) {
       throw new ApplicationFailure(`Error generating the delay message fallback: ${fallbackErr}`);
@@ -57,11 +61,13 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   // Send the notification
   let notificationId = '';
   try {
+    console.log(`Sending notification to driver ${driver.name} (${driver.email})`);
     notificationId = await sendNotification(messageDetails);
     console.log(`Notification sent with ID: ${notificationId}`);
   } catch (notificationErr) {
     throw new ApplicationFailure(`Error sending the notification: ${notificationErr}`);
   }
 
+  console.log(`Delay notification with id ${notificationId} sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`);
   return `Delay notification with id ${notificationId} sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
 }
