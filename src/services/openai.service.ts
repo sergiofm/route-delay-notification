@@ -7,16 +7,15 @@ export class OpenAIUnretriableError extends Error {
   }
 }
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 const DELAY_AGENT_DEFINITION = `You are an assistant that writes clear, empathetic freight delay notifications for customers. Keep it concise and actionable.`;
 
 
 // This function connects with the openai api to generate a delay message 
 // using the route details and delay duration
 export async function generateDelayMessage(input: MessageInput): Promise<MessageDetails> {
+  const openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
   const prompt = `
     Generate a professional email message to notify the driver "${input.driver.name}" 
     about a delay of ${input.delay} minutes on their route from ${input.route.origin.address} to ${input.route.destination.address}.

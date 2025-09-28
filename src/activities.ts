@@ -32,6 +32,6 @@ export async function generateDelayMessageFallback(messageInput: MessageInput): 
 }
 
 // This function connects with the resend api to send the notification via email
-export async function sendNotification(messageDetails: MessageDetails): Promise<void> {
-  resendservice.sendEmail(messageDetails);
+export async function sendNotification(messageDetails: MessageDetails): Promise<string> {
+  return resendservice.sendEmail(messageDetails);
 }

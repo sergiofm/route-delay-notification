@@ -31,7 +31,7 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   try {
     delay = await calculateRouteDelay(route);
   } catch (delayErr) {
-    throw new ApplicationFailure(`Error calculating the route dealy: ${delayErr}`);
+    throw new ApplicationFailure(`Error calculating the route delay: ${delayErr}`);
   }
 
   if (delay < delayThresholdMinutes) {
@@ -55,11 +55,13 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   }
 
   // Send the notification
+  let notificationId = '';
   try {
-    await sendNotification(messageDetails);
+    notificationId = await sendNotification(messageDetails);
+    console.log(`Notification sent with ID: ${notificationId}`);
   } catch (notificationErr) {
     throw new ApplicationFailure(`Error sending the notification: ${notificationErr}`);
   }
 
-  return `Delay notification sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
+  return `Delay notification with id ${notificationId} sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
 }

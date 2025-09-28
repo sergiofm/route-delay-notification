@@ -88,18 +88,20 @@ describe('activities', () => {
   });
 
   describe('sendNotification', () => {
-    it('should call resendservice.sendEmail with the provided details', async () => {
+    it('should call resendservice.sendEmail and return the resulting ID', async () => {
       const messageDetails: MessageDetails = {
         to: 'test@example.com',
         from: 'onboarding@resend.dev',
         subject: 'Test Subject',
         html: '<p>Test HTML</p>',
       };
+      const expectedId = 'email-id-123';
 
-      const sendEmailStub = sinon.stub(resendservice, 'sendEmail').resolves('email-id');
+      const sendEmailStub = sinon.stub(resendservice, 'sendEmail').resolves(expectedId);
 
-      await activities.sendNotification(messageDetails);
+      const result = await activities.sendNotification(messageDetails);
 
+      assert.strictEqual(result, expectedId, 'Expected the activity to return the email ID');
       assert(sendEmailStub.calledOnceWith(messageDetails), 'Expected resendservice.sendEmail to be called with the message details');
     });
   });
