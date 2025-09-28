@@ -23,7 +23,7 @@ export type MessageDetails = {
     to: string;
     from: string;
     subject: string;
-    message: string;
+    html: string;
 };
 
 export type DelayNotificationInput = {

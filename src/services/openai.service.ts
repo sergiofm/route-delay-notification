@@ -16,10 +16,11 @@ export async function generateDelayMessage(input: MessageInput): Promise<Message
     about a delay of ${input.delay} minutes on their route from ${input.route.start} to ${input.route.end}.
     The email should be concise and polite. 
     If the delay is more than 60 minutes, format it as hours and minutes.
-    The subject should show the route and the delay duration.
-    The message should be signed by "Levity Team".
     Your response must be only a json without any formatting so I can parse it.
-    The json must have the fields "subject" and "message".`;
+    The json must have the fields "subject" and "html".
+    The subject should show the route and the delay duration.
+    The html should be signed by "Levity Team".
+    Use bold text for important information like route and delay duration.`;
 
   const res = await openai.responses.create({
     model: "gpt-4o-mini",
