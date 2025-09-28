@@ -3,20 +3,28 @@ import { ApplicationFailure } from '@temporalio/common';
 import { DelayNotificationInput } from "./shared";
 import type * as activities from './activities';
 
-// Add Workflow Definitions here.
+// Configure activities with retries and timeouts
+const retryActivities = proxyActivities<typeof activities>({
+  retry: {
+    initialInterval: '1 second',
+    maximumInterval: '1 minute',
+    backoffCoefficient: 2,
+    maximumAttempts: 3,
+  },
+  startToCloseTimeout: '1 minute',
+});
+
+// Fallback activities with no retries and short timeout
+const fallbackActivities = proxyActivities<typeof activities>({
+  retry: { maximumAttempts: 1 },              // fallback should not loop
+  startToCloseTimeout: '5s',
+});
+
+// Workflow Definition.
 export async function notifyDelay(input: DelayNotificationInput): Promise<string> {
-  const { route, driver } = input;
-  const { calculateRouteDelay, generateDelayMessage, sendNotification } = proxyActivities<typeof activities>({
-    // RetryPolicy specifies how to automatically handle retries if an Activity fails.
-    retry: {
-      initialInterval: '1 second',
-      maximumInterval: '1 minute',
-      backoffCoefficient: 2,
-      maximumAttempts: 3,
-      // nonRetryableErrorTypes: ['InvalidAccountError', 'InsufficientFundsError'],
-    },
-    startToCloseTimeout: '1 minute',
-  });
+  const { route, driver, delayThresholdMinutes } = input;
+  const { calculateRouteDelay, generateDelayMessageAI, sendNotification } = retryActivities;
+  const { generateDelayMessageFallback } = fallbackActivities
 
   let delay = 0;
   try {
@@ -25,7 +33,7 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
     throw new ApplicationFailure(`Error calculating the route dealy: ${delayErr}`);
   }
 
-  if (delay <= input.delayThresholdMinutes) {
+  if (delay <= delayThresholdMinutes) {
     // No delay identified, workflow completed
     return `No delay identified for route from ${route.origin.address} to ${route.destination.address}.`;
   }
@@ -33,9 +41,15 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   //delay identified, proceed to generate and send notification
   let messageDetails;
   try {
-    messageDetails = await generateDelayMessage({ route, driver, delay });
+    messageDetails = await generateDelayMessageAI({ route, driver, delay });
   } catch (messageErr) {
-    throw new ApplicationFailure(`Error generating the delay message: ${messageErr}`);
+    // Fallback to a fixed message if AI generation fails
+    console.warn(`AI message generation failed, using fallback: ${messageErr}`);
+    try {
+      messageDetails = await generateDelayMessageFallback({ route, driver, delay });
+    } catch (fallbackErr) {
+      throw new ApplicationFailure(`Error generating the delay message fallback: ${fallbackErr}`);
+    }
   }
 
   // Send the notification
@@ -44,6 +58,6 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   } catch (notificationErr) {
     throw new ApplicationFailure(`Error sending the notification: ${notificationErr}`);
   }
-  
+
   return `Delay notification sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
 }
