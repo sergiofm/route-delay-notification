@@ -41,7 +41,7 @@ describe('activities', () => {
           origin: { address: 'A', location: { lat: 0, lng: 0 } },
           destination: { address: 'B', location: { lat: 1, lng: 1 } },
         },
-        driver: { name: 'Test Driver', email: 'test@example.com', phone: '' },
+        customer: { name: 'Test Customer', email: 'test@example.com', phone: '' },
         delay: 30,
       };
 
@@ -56,7 +56,7 @@ describe('activities', () => {
 
       const expectedDetails: MessageDetails = {
         ...aiMessageDetails,
-        to: messageInput.driver.email,
+        to: messageInput.customer.email,
         from: 'onboarding@resend.dev',
       };
 
@@ -72,7 +72,7 @@ describe('activities', () => {
           origin: { address: 'Origin City', location: { lat: 0, lng: 0 } },
           destination: { address: 'Destination City', location: { lat: 1, lng: 1 } },
         },
-        driver: { name: 'Test Driver', email: 'test@example.com', phone: '' },
+        customer: { name: 'Test Customer', email: 'test@example.com', phone: '' },
         delay: 45,
       };
 
@@ -81,7 +81,7 @@ describe('activities', () => {
       assert.strictEqual(result.to, 'test@example.com');
       assert.strictEqual(result.from, 'onboarding@resend.dev');
       assert.ok(result.subject.includes('Delay of 45'));
-      assert.ok(result.html.includes('Dear Test Driver'));
+      assert.ok(result.html.includes('Dear Test Customer'));
       assert.ok(result.html.includes('<strong>45</strong> minutes'));
       assert.ok(result.html.includes('<strong>Origin City</strong> to <strong>Destination City</strong>'));
     });

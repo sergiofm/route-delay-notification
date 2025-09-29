@@ -23,7 +23,7 @@ const fallbackActivities = proxyActivities<typeof activities>({
 
 // Workflow Definition.
 export async function notifyDelay(input: DelayNotificationInput): Promise<string> {
-  const { route, driver, delayThresholdMinutes } = input;
+  const { route, customer, delayThresholdMinutes } = input;
   const { calculateRouteDelay, generateDelayMessageLLM, sendNotification } = retryActivities;
   const { generateDelayMessageTemplate } = fallbackActivities
 
@@ -45,14 +45,14 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   let messageDetails;
   try {
     // Generate the notification message using LLM
-    console.log(`Generating delay message for driver ${driver.name} (${driver.email}) using LLM`);
-    messageDetails = await generateDelayMessageLLM({ route, driver, delay });
+    console.log(`Generating delay message for customer ${customer.name} (${customer.email}) using LLM`);
+    messageDetails = await generateDelayMessageLLM({ route, customer, delay });
   } catch (messageErr) {
     // Fallback to a fixed message if AI generation fails
     console.warn(`AI message generation failed, using fallback: ${messageErr}`);
     try {
-      console.log(`Generating delay message for driver ${driver.name} (${driver.email}) using template fallback`);
-      messageDetails = await generateDelayMessageTemplate({ route, driver, delay });
+      console.log(`Generating delay message for customer ${customer.name} (${customer.email}) using template fallback`);
+      messageDetails = await generateDelayMessageTemplate({ route, customer, delay });
     } catch (fallbackErr) {
       throw new ApplicationFailure(`Error generating the delay message fallback: ${fallbackErr}`);
     }
@@ -61,13 +61,13 @@ export async function notifyDelay(input: DelayNotificationInput): Promise<string
   // Send the notification
   let notificationId = '';
   try {
-    console.log(`Sending notification to driver ${driver.name} (${driver.email})`);
+    console.log(`Sending notification to customer ${customer.name} (${customer.email})`);
     notificationId = await sendNotification(messageDetails);
     console.log(`Notification sent with ID: ${notificationId}`);
   } catch (notificationErr) {
     throw new ApplicationFailure(`Error sending the notification: ${notificationErr}`);
   }
 
-  console.log(`Delay notification with id ${notificationId} sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`);
-  return `Delay notification with id ${notificationId} sent to ${driver.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
+  console.log(`Delay notification with id ${notificationId} sent to ${customer.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`);
+  return `Delay notification with id ${notificationId} sent to ${customer.email} for route from ${route.origin.address} to ${route.destination.address} with a delay of ${delay} minutes.`;
 }

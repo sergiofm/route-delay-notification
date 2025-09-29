@@ -19,7 +19,7 @@ export type Route = {
   departureTimeISO?: string;
 };
 
-export type Driver = {
+export type Customer = {
     name: string;
     email: string;
     phone: string;
@@ -28,7 +28,7 @@ export type Driver = {
 export type MessageInput = {
   route: Route;
   delay: number;
-  driver: Driver;
+  customer: Customer;
 };
 
 export type MessageDetails = {
@@ -40,7 +40,7 @@ export type MessageDetails = {
 
 export type DelayNotificationInput = {
     route: Route;
-    driver: Driver;
+    customer: Customer;
     delayThresholdMinutes: number;
     departureTimeISO?: string;
 };

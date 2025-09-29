@@ -23,7 +23,7 @@ describe('openai.service', () => {
       origin: { address: 'Berlin', location: { lat: 0, lng: 0 } },
       destination: { address: 'Valencia', location: { lat: 0, lng: 0 } },
     },
-    driver: { name: 'Test Driver', email: 'test@example.com', phone: '' },
+    customer: { name: 'Test Customer', email: 'test@example.com', phone: '' },
     delay: 75,
   };
 

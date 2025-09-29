@@ -103,7 +103,7 @@ npm test
 * **Activities (proxied via `proxyActivities`)**
 
   * `calculateRouteDelay(route)`: returns the delay (in minutes) for the given route.
-  * `generateDelayMessage({ route, driver, delay })`: primary message generation (AI).
+  * `generateDelayMessage({ route, customer, delay })`: primary message generation (AI).
   * `sendNotification(messageDetails)`: sends the final email.
 
 * **Retry policy (applies to activities via `proxyActivities`)**
@@ -126,7 +126,7 @@ npm test
 * **Message generation fallback**
 
   * If the primary AI-based message generation **still fails after Temporal retries**, the workflow **falls back** to a deterministic/template message path so a notification can still be produced.
-  * The fallback path **does not depend on external AI** and uses the available `route`, `driver`, and `delay` inputs to produce a concise message.
+  * The fallback path **does not depend on external AI** and uses the available `route`, `customer`, and `delay` inputs to produce a concise message.
 
 * **Email delivery**
 

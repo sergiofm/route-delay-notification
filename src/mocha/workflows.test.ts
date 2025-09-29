@@ -26,7 +26,7 @@ describe('notifyDelay Workflow', function () {
       origin: { address: 'Berlin', location: { lat: 0, lng: 0 } },
       destination: { address: 'Valencia', location: { lat: 0, lng: 0 } },
     },
-    driver: { name: 'Test Driver', email: 'test@example.com', phone: '' },
+    customer: { name: 'Test Customer', email: 'test@example.com', phone: '' },
     delayThresholdMinutes: 20,
   };
 
@@ -62,7 +62,7 @@ describe('notifyDelay Workflow', function () {
     );
 
     const expectedResult =
-      `Delay notification with id mock-email-id sent to ${baseInput.driver.email} for route from ${baseInput.route.origin.address} to ${baseInput.route.destination.address} with a delay of 30 minutes.`;
+      `Delay notification with id mock-email-id sent to ${baseInput.customer.email} for route from ${baseInput.route.origin.address} to ${baseInput.route.destination.address} with a delay of 30 minutes.`;
     assert.strictEqual(
       result,
       expectedResult
@@ -134,7 +134,7 @@ describe('notifyDelay Workflow', function () {
     );
 
     const expectedResult =
-      `Delay notification with id mock-email-id sent to ${baseInput.driver.email} for route from ${baseInput.route.origin.address} to ${baseInput.route.destination.address} with a delay of 45 minutes.`;
+      `Delay notification with id mock-email-id sent to ${baseInput.customer.email} for route from ${baseInput.route.origin.address} to ${baseInput.route.destination.address} with a delay of 45 minutes.`;
     assert.strictEqual(
       result,
       expectedResult
@@ -172,7 +172,7 @@ describe('notifyDelay Workflow', function () {
       })
     );
     const expectedResult =
-      `Delay notification with id mock-email-id sent to ${baseInput.driver.email} for route from ${baseInput.route.origin.address} to ${baseInput.route.destination.address} with a delay of 45 minutes.`;
+      `Delay notification with id mock-email-id sent to ${baseInput.customer.email} for route from ${baseInput.route.origin.address} to ${baseInput.route.destination.address} with a delay of 45 minutes.`;
     assert.strictEqual(
       result,
       expectedResult

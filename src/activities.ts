@@ -12,7 +12,7 @@ export async function calculateRouteDelay(route: Route): Promise<number> {
 // This function connects with the openai api to generate a delay message 
 export async function generateDelayMessageLLM(messageInput: MessageInput): Promise<MessageDetails> {
   const messageDetails = await openaiservice.generateDelayMessage(messageInput);
-  messageDetails.to = messageInput.driver.email;
+  messageDetails.to = messageInput.customer.email;
   messageDetails.from = "onboarding@resend.dev";
   return messageDetails;
 }
@@ -20,10 +20,10 @@ export async function generateDelayMessageLLM(messageInput: MessageInput): Promi
 export async function generateDelayMessageTemplate(messageInput: MessageInput): Promise<MessageDetails> {
   //fixed message for now
   return {
-    to: messageInput.driver.email,
+    to: messageInput.customer.email,
     from: "onboarding@resend.dev",
     subject: `Delay of ${messageInput.delay} on your route from ${messageInput.route.origin.address} to ${messageInput.route.destination.address}`,
-    html: `<p>Dear ${messageInput.driver.name},</p>
+    html: `<p>Dear ${messageInput.customer.name},</p>
       <p>There is a delay of <strong>${messageInput.delay}</strong> minutes on your route from 
       <strong>${messageInput.route.origin.address}</strong> to <strong>${messageInput.route.destination.address}</strong>.</p>
       <p>Safe travels!</p>

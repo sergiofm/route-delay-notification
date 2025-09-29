@@ -17,7 +17,7 @@ export async function generateDelayMessage(input: MessageInput): Promise<Message
     apiKey: process.env.OPENAI_API_KEY,
   });
   const prompt = `
-    Generate a professional email message to notify the driver "${input.driver.name}" 
+    Generate a professional email message to notify the customer "${input.customer.name}" 
     about a delay of ${input.delay} minutes on their route from ${input.route.origin.address} to ${input.route.destination.address}.
     The email should be concise and polite. 
     If the delay is more than 60 minutes, format it as hours and minutes.

@@ -30,8 +30,8 @@ async function run() {
         },
       },
     },
-    // Information about the driver to be notified.
-    driver: {
+    // Information about the customer to be notified.
+    customer: {
       name: "Sergio Mendonça",
       email: "sergio.mendonca@gmail.com",
       phone: "+49123456789",
@@ -45,7 +45,7 @@ async function run() {
   };
 
   console.log(
-    `Sending delay notification for route from ${inputs.route.origin.address} to ${inputs.route.destination.address} to driver ${inputs.driver.name} (${inputs.driver.email})`
+    `Sending delay notification for route from ${inputs.route.origin.address} to ${inputs.route.destination.address} to customer ${inputs.customer.name} (${inputs.customer.email})`
   );
 
   const handle = await client.start(notifyDelay, {
